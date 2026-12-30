@@ -1,38 +1,55 @@
 import React, { Component } from 'react';
 import { View, ScrollView } from 'react-native';
+import { addDays, startOfDay } from 'date-fns';
 import DefaultHourTemplate from './DefaultHourTemplate';
 import Header from '../Header';
 import SwipeableHeader from './SwipeableHeader';
 import { connect } from 'react-redux';
 import Event from '../Event';
 
+const minutesSinceMidnight = date => date.getHours() * 60 + date.getMinutes();
+
 class DayScheduleContainer extends Component {
-  generateEvents() {
+  selectDate = date => {
+    this.props.navigation.setParams({ selectedDate: date.toISOString() });
+  };
+
+  generateEvents(selectedDate) {
+    const dayStart = startOfDay(selectedDate);
+    const nextDay = addDays(dayStart, 1);
     return this.props.events.map((item, index) => {
-      let curStyle = {};
-      curStyle.position = 'absolute';
-      curStyle.width = '80%';
-      curStyle.left = 63;
-      curStyle.backgroundColor = item.eventColor;
-      curStyle.zIndex = 20;
+      const begin = new Date(item.beginTime);
+      const end = new Date(item.endTime);
+      if (begin >= nextDay || end <= dayStart || end <= begin) {
+        return null;
+      }
 
-      let midnight = new Date(item.beginTime);
-      midnight.setHours(0, 0, 0, 0);
-      let beginTime = new Date(item.beginTime);
-      let endTime = new Date(item.endTime);
-
-      curStyle.height = (endTime - beginTime) / 1000 / 60;
-      curStyle.top = (beginTime - midnight) / 1000 / 60 + 7;
-      return <Event key={index} eventStyle={curStyle} title={item.title} />;
+      // Clip overnight events to the visible local day.
+      const startMinute = begin < dayStart ? 0 : minutesSinceMidnight(begin);
+      const endMinute = end >= nextDay ? 24 * 60 : minutesSinceMidnight(end);
+      const eventStyle = {
+        position: 'absolute',
+        width: '80%',
+        left: 63,
+        backgroundColor: item.eventColor,
+        zIndex: 20,
+        height: Math.max(1, endMinute - startMinute),
+        top: startMinute + 7,
+      };
+      return <Event key={index} eventStyle={eventStyle} title={item.title} />;
     });
   }
 
   render() {
     const { dayScheduleMainBody } = styles;
+    const selectedDate = new Date(
+      this.props.route.params?.selectedDate ?? Date.now(),
+    );
 
     return (
       <View style={dayScheduleMainBody}>
         <Header
+          selectedDate={selectedDate.toISOString()}
           userText={'User'}
           dayText={'Day'}
           weekText={'Week'}
@@ -40,9 +57,12 @@ class DayScheduleContainer extends Component {
           searchText={'Search'}
           addText={'Add'}
         />
-        <SwipeableHeader />
+        <SwipeableHeader
+          selectedDate={selectedDate}
+          onSelectDate={this.selectDate}
+        />
         <ScrollView style={dayScheduleMainBody}>
-          {this.generateEvents()}
+          {this.generateEvents(selectedDate)}
           <View>
             <DefaultHourTemplate hourText={'12 AM'} />
             <DefaultHourTemplate hourText={'  1 AM'} />

@@ -11,7 +11,7 @@ const EventHeader = props => {
   const { mainStyle } = styles;
 
   const goToDay = () => {
-    navigation.popTo('DaySchedule');
+    navigation.popTo('DaySchedule', undefined, { merge: true });
   };
 
   return (

@@ -3,25 +3,15 @@ import { View, Alert } from 'react-native';
 import CalendarStrip from './CalendarStrip';
 
 class SwipeableHeader extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      selectedDate: new Date(),
-    };
-  }
   render() {
     const { mainStyle } = styles;
 
     return (
       <View style={mainStyle}>
         <CalendarStrip
-          selectedDate={this.state.selectedDate}
-          onPressDate={date => {
-            this.setState({ selectedDate: date });
-          }}
-          onPressGoToday={today => {
-            this.setState({ selectedDate: today });
-          }}
+          selectedDate={this.props.selectedDate}
+          onPressDate={this.props.onSelectDate}
+          onPressGoToday={this.props.onSelectDate}
           onSwipeDown={() => {
             Alert.alert('onSwipeDown');
           }}

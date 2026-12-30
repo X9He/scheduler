@@ -4,6 +4,8 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped 
 
 > **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
 
+After a fresh checkout, install the dependencies with `npm ci`.
+
 ## Step 1: Start Metro
 
 First, you will need to run **Metro**, the JavaScript build tool for React Native.
@@ -34,17 +36,18 @@ yarn android
 
 ### iOS
 
-SchedulerModern uses Swift Package Manager (SPM) for iOS dependencies.
+SchedulerModern uses Swift Package Manager (SPM) for iOS dependencies. The first `npm run ios` prepares the React Native frameworks before starting the build.
 
 ```sh
 # Using npm
 npm run ios
 
-# OR using Yarn
+# OR using Yarn on a fresh checkout
+yarn react-native spm update
 yarn ios
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+If you open Xcode directly after a fresh checkout, run the following command first. You can also use it to refresh the Swift Package Manager setup after changing native libraries:
 
 ```sh
 npx react-native spm update

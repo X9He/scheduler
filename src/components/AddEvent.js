@@ -11,7 +11,7 @@ import {
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
-import { format } from 'date-fns';
+import { addHours, format } from 'date-fns';
 import Toast from 'react-native-toast-message';
 import { addEvent } from '../actions/EventAction';
 import EventHeader from './EventHeader';
@@ -20,14 +20,17 @@ import { connect } from 'react-redux';
 class AddEvent extends Component {
   constructor(props) {
     super(props);
-    const now = AddEvent.roundHour(new Date());
+    const now = new Date();
+    const start = new Date(props.route.params?.selectedDate ?? now);
+    const hour = now.getHours() + Math.round(now.getMinutes() / 60);
+    start.setHours(Math.min(hour, 23), 0, 0, 0);
     this.state = {
       titleT: '',
       locationT: '',
       noteT: '',
       allDay: false,
-      chosenSDate: now,
-      chosenEDate: now,
+      chosenSDate: start,
+      chosenEDate: addHours(start, 1),
       start: false,
       end: false,
     };
@@ -38,7 +41,7 @@ class AddEvent extends Component {
       Toast.show({ type: 'error', text1: 'Title must not be empty!' });
       return;
     }
-    if (this.state.chosenEDate < this.state.chosenSDate) {
+    if (this.state.chosenEDate <= this.state.chosenSDate) {
       this.setEDate(this.state.chosenEDate);
       return;
     }
@@ -50,35 +53,37 @@ class AddEvent extends Component {
       eventColor: '#F4AFAB',
       requireNotification: true,
     });
-    this.props.navigation.popTo('DaySchedule');
-  };
-
-  static roundHour = date => {
-    date.setHours(date.getHours() + Math.round(date.getMinutes() / 60));
-    date.setMinutes(0, 0, 0);
-    return date;
+    this.props.navigation.popTo('DaySchedule', {
+      selectedDate: this.state.chosenSDate.toISOString(),
+    });
   };
 
   static roundFiveMinutes(date) {
-    let coeff = 1000 * 60 * 5;
+    const coeff = 1000 * 60 * 5;
     return new Date(Math.round(date.getTime() / coeff) * coeff);
   }
 
   setSDate = date => {
-    this.setState({ chosenSDate: AddEvent.roundFiveMinutes(date) });
+    const start = AddEvent.roundFiveMinutes(date);
+    this.setState(previous => ({
+      chosenSDate: start,
+      chosenEDate:
+        previous.chosenEDate > start
+          ? previous.chosenEDate
+          : addHours(start, 1),
+    }));
   };
 
   setEDate = date => {
     const end = AddEvent.roundFiveMinutes(date);
-    if (end < this.state.chosenSDate) {
+    if (end <= this.state.chosenSDate) {
       Toast.show({
         type: 'error',
-        text1: 'End time must not be less than begin time!',
+        text1: 'End time must be after start time!',
       });
-      this.setState({ chosenEDate: this.state.chosenSDate });
-    } else {
-      this.setState({ chosenEDate: end });
+      return;
     }
+    this.setState({ chosenEDate: end });
   };
 
   showPicker = field => {

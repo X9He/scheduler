@@ -53,7 +53,11 @@ const Header = props => {
         />
         <Button
           color={'#6d775c'}
-          onPress={() => navigation.navigate('AddEvent')}
+          onPress={() =>
+            navigation.navigate('AddEvent', {
+              selectedDate: props.selectedDate,
+            })
+          }
           title={props.addText}
         />
       </View>
