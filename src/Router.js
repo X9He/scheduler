@@ -1,38 +1,35 @@
-import React, { Component } from 'react';
-import { Scene, Router } from 'react-native-router-flux';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LoginPage from './components/user/LoginPage';
-import DaySchedule from "./components/schedule/DayScheduleContainer";
-import AddEvent from "./components/AddEvent";
-import SignupPage from "./components/user/SignupPage";
-import RepeatPage from "./components/RepeatPage";
-import SearchPage from "./components/SearchPage";
-import AlertPage from "./components/AlertPage";
-import WeekSchedule from "./components/schedule/WeekSchedule";
-import MonthSchedule from "./components/schedule/MonthSchedule";
-import SwipeableHeader from "./components/schedule/SwipeableHeader";
+import DaySchedule from './components/schedule/DayScheduleContainer';
+import AddEvent from './components/AddEvent';
+import SignupPage from './components/user/SignupPage';
+import RepeatPage from './components/RepeatPage';
+import SearchPage from './components/SearchPage';
+import AlertPage from './components/AlertPage';
+import WeekSchedule from './components/schedule/WeekSchedule';
+import MonthSchedule from './components/schedule/MonthSchedule';
 
+const Stack = createNativeStackNavigator();
 
-class RouterComponent extends Component {
-
-    render () {
-        return (
-            <Router headerMode="none">
-                <Scene key="root">
-                    {/*<Scene key="WeekSubheader" component={SwipeableHeader} initial/>*/}
-                    <Scene key="LoginPage" component={LoginPage} />
-                    <Scene key="DaySchedule" component={DaySchedule} initial/>
-                    <Scene key="WeekSchedule" component={WeekSchedule}/>
-                    <Scene key="MonthSchedule" component={MonthSchedule}/>
-                    <Scene key="AddEvent" component={AddEvent}/>
-                    <Scene key="SignupPage" component={SignupPage}/>
-                    <Scene key="SearchPage" component={SearchPage}/>
-                    <Scene key="RepeatPage" component={RepeatPage}/>
-                    <Scene key="AlertPage" component={AlertPage}/>
-                </Scene>
-            </Router>
-        );
-    }
-};
-
-
-export default RouterComponent;
+export default function RouterComponent() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName="DaySchedule"
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Screen name="LoginPage" component={LoginPage} />
+        <Stack.Screen name="DaySchedule" component={DaySchedule} />
+        <Stack.Screen name="WeekSchedule" component={WeekSchedule} />
+        <Stack.Screen name="MonthSchedule" component={MonthSchedule} />
+        <Stack.Screen name="AddEvent" component={AddEvent} />
+        <Stack.Screen name="SignupPage" component={SignupPage} />
+        <Stack.Screen name="SearchPage" component={SearchPage} />
+        <Stack.Screen name="RepeatPage" component={RepeatPage} />
+        <Stack.Screen name="AlertPage" component={AlertPage} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}

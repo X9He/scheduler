@@ -1,2 +1,3 @@
-import { ADD_TODO, REMOVE_TODO } from '../actionTypes'
+import { createAction } from '@reduxjs/toolkit';
 
+export const addEvent = createAction('ADD_EVENT');
