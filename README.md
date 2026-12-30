@@ -34,7 +34,7 @@ yarn android
 
 ### iOS
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+SchedulerModern uses Swift Package Manager (SPM) for iOS dependencies.
 
 ```sh
 # Using npm
@@ -49,30 +49,6 @@ When you add or remove a native library, the next iOS build picks up the change.
 ```sh
 npx react-native spm update
 ```
-
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
-
-```sh
-npx react-native spm add --deintegrate
-```
-
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
 
 If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
 
